@@ -86,7 +86,7 @@ class SwidgetDevice:
 
     async def process_state(self, state):
         """ Process any information about the state of the device or insert"""
-        _LOGGER.error(f"Processing state: {state}")
+        _LOGGER.info(f"Processing state: {state}")
         # State is not always in the state (during callback)
         try:
             self.rssi = state["connection"]["rssi"]
@@ -98,22 +98,22 @@ class SwidgetDevice:
 
         """
         for assembly in self.assemblies:
-            _LOGGER.error(assembly)
+            _LOGGER.debug(assembly)
             for id, component in self.assemblies[assembly].components.items():
-                _LOGGER.error(f"id:{id}   component: {component.__dict__}")
-                _LOGGER.error(f"component.function: {component.functions}")
+                _LOGGER.debug(f"id:{id}   component: {component.__dict__}")
+                _LOGGER.debug(f"component.function: {component.functions}")
                 try:
-                    _LOGGER.error(f"Setting State: {state[assembly]['components'][id]}")
+                    _LOGGER.info(f"Setting State: {state[assembly]['components'][id]}")
                     component.functions.update(state[assembly]["components"][id])
                 except:
                     pass
         self._last_update = int(time.time())
-        _LOGGER.error(f"Finished getting state: {self.__dict__}")
+        _LOGGER.info(f"Finished getting state: {self.__dict__}")
         a = self.assemblies['host'].__dict__
         b = self.assemblies['insert'].__dict__
-        _LOGGER.error(f"Finished getting state: {self.__dict__}")
-        _LOGGER.error(f"Finished getting state: {a}")
-        _LOGGER.error(f"Finished getting state: {b}")
+        _LOGGER.info(f"Finished getting state: {self.__dict__}")
+        _LOGGER.info(f"Finished getting state: {a}")
+        _LOGGER.info(f"Finished getting state: {b}")
 
     async def get_friendly_name(self):
         try:
@@ -130,7 +130,7 @@ class SwidgetDevice:
 
     async def update(self):
         if self._last_update is None:
-            _LOGGER.debug("Performing the initial update to obtain sysinfo")
+            _LOGGER.info("Performing the initial update to obtain sysinfo")
         await self.get_summary()
         await self.get_state()
         await self.get_friendly_name()
@@ -150,7 +150,7 @@ class SwidgetDevice:
                                "request_id": "command",
                                "payload": data
                                })
-            _LOGGER.error(f"About to send data: {data}")
+            _LOGGER.info(f"About to send data: {data}")
             await self._websocket.send_str(data)
         else:
             async with self._session.post(
@@ -252,7 +252,7 @@ class SwidgetDevice:
         try:
             return list(self.assemblies['insert'].components.keys())
         except KeyError:
-            _LOGGER.debug("Device does not have feature information")
+            _LOGGER.error("Device does not have feature information")
             return set()
 
     def get_function_values(self, function: str):

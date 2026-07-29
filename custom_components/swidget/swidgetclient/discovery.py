@@ -35,7 +35,7 @@ class SwidgetProtocol(ssdp.SimpleServiceDiscoveryProtocol):
         mac_address = headers["USN"].split("-")[-1]
         ip_address = urlparse(headers["LOCATION"]).hostname
         if headers["ST"] == SWIDGET_ST:
-            _LOGGER.error(headers["SERVER"])
+            _LOGGER.debug(headers["SERVER"])
             device_type = headers["SERVER"].split(" ")[1].split("+")[0]
             insert_type = headers["SERVER"].split(" ")[1].split("+")[1].split("/")[0]
             friendly_name = headers["SERVER"].split("/")[2].strip('"')
@@ -59,7 +59,7 @@ async def discover_devices():
     )
     search_request.sendto(transport, (SwidgetProtocol.MULTICAST_ADDRESS, 1900))
     await asyncio.sleep(RESPONSE_SEC)
-    _LOGGER.debug(f"Found the following Swidget devices from SSDP discovery: {devices}")
+    _LOGGER.info(f"Found the following Swidget devices from SSDP discovery: {devices}")
     return devices
 
 async def discover_single(host: str, password: str, ssl: bool) -> SwidgetDevice:
